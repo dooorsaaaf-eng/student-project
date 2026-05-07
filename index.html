@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>الحضور</title>
+
+<style>
+body { font-family:Arial; text-align:center; background:#f0f2f5; }
+
+.box { 
+  background:white; 
+  padding:15px; 
+  margin:20px auto; 
+  width:300px; 
+  border-radius:10px; 
+}
+
+input, select, button {
+  margin:5px; padding:6px; width:90%;
+}
+
+.card {
+  margin:8px;
+  padding:10px;
+  border-radius:8px;
+  color:white;
+}
+
+.present { background:green; }
+.absent { background:red; }
+</style>
+</head>
+
+<body>
+
+<div class="box">
+  <h3>تسجيل الحضور</h3>
+
+  <input id="name" placeholder="الاسم">
+  
+  <select id="etat">
+    <option value="p">حاضر</option>
+    <option value="a">غايب</option>
+  </select>
+
+  <button onclick="add()">تسجيل</button>
+</div>
+
+<div id="cards"></div>
+
+<script>
+function add(){
+  let n = document.getElementById("name").value;
+  let e = document.getElementById("etat").value;
+
+  if(!n){
+    alert("اكتب الاسم");
+    return;
+  }
+
+  let d = JSON.parse(localStorage.getItem("d")) || {};
+
+  if(!d[n]) d[n] = {p:0,a:0};
+
+  if(e=="p" && d[n].p < 8) d[n].p++;
+  if(e=="a" && d[n].a < 8) d[n].a++;
+
+  localStorage.setItem("d", JSON.stringify(d));
+
+  show();
+}
+
+function show(){
+  let d = JSON.parse(localStorage.getItem("d")) || {};
+  let cards = document.getElementById("cards");
+
+  cards.innerHTML = "";
+
+  for(let n in d){
+    let color = d[n].p >= d[n].a ? "present" : "absent";
+
+    cards.innerHTML += `
+      <div class="card ${color}">
+        ${n}<br>
+        حضور: ${d[n].p} / 8<br>
+        غياب: ${d[n].a}
+      </div>
+    `;
+  }
+}
+
+show();
+</script>
+
+</body>
+</html>
